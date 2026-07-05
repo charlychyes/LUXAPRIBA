@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUXAPRIBA — Gestion & Logistique</title>
+    <!-- Chart.js pour le graphique des ventes -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #fbf9f6;
+            --card-bg: #ffffff;
+            --primary: #1a1a1a;
+            --accent: #c5a880;
+            --accent-dark: #a3875f;
+            --text-dark: #2c2c2c;
+            --text-muted: #7c7c7c;
+            --border: #e8e2da;
+            --success: #4a7c59;
+            --danger: #b23b3b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 2.5rem 1rem;
+            text-align: center;
+            border-bottom: 3px solid var(--accent);
+        }
+
+        header h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 2.5rem;
+            letter-spacing: 4px;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #eaeaea;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Mode Admin Banner */
+        .admin-bar {
+            background-color: #f3ede4;
+            border: 1px solid var(--border);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .admin-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: var(--danger);
+        }
+
+        .status-dot.active {
+            background-color: var(--success);
+        }
+
+        .admin-auth-form {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        input[type="password"], input[type="text"], input[type="number"] {
+            padding: 0.6rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-family: 'Montserrat', sans-serif;
+            outline: none;
+        }
+
+        input[type="password"]:focus, input[type="text"]:focus {
+            border-color: var(--accent);
+        }
+
+        button {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Montserrat', sans-serif;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary { background-color: var(--primary); color: white; }
+        .btn-primary:hover { background-color: #333; }
+        .btn-accent { background-color: var(--accent); color: white; }
+        .btn-accent:hover { background-color: var(--accent-dark); }
+        .btn-danger { background-color: var(--danger); color: white; }
+        .btn-success { background-color: var(--success); color: white; }
+
+        /* Dashboard & Charts */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        @media (min-width: 800px) {
+            .dashboard-grid { grid-template-columns: 2fr 1fr; }
+        }
+
+        .panel {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+
+        .panel h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.3rem;
+            margin-bottom: 1.5rem;
+            border-left: 3px solid var(--accent);
+            padding-left: 0.7rem;
+            letter-spacing: 1px;
+        }
+
+        .stats-box {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            text-align: center;
+        }
+
+        .stats-box .amount {
+            font-size: 2.5rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin: 0.5rem 0;
+        }
+
+        /* Inventory Table / Cards */
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            margin-top: 1rem;
+        }
+
+        th {
+            background-color: #fbfbfb;
+            padding: 1rem;
+            font-weight: 600;
+            border-bottom: 2px solid var(--border);
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+        }
+
+        td {
+            padding: 1.2rem 1rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        tr:hover {
+            background-color: #fdfcfb;
+        }
+
+        .product-name {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-success { background-color: #e6f4ea; color: var(--success); }
+        .badge-danger { background-color: #fce8e6; color: var(--danger); }
+
+        .dimensions-list {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 0.2rem;
+        }
+
+        /* Actions group */
+        .actions-cell {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .action-group {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            border: 1px solid var(--border);
+            padding: 0.25rem;
+            border-radius: 4px;
+            background: #fafafa;
+        }
+
+        .disabled-overlay {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        /* Modal / Toast Notifications */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background-color: var(--primary);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: none;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>LUXAPRIBA</h1>
+        <p>Système de Gestion de Stock & Suivi Logistique Haute Gamme</p>
+    </header>
+
+    <div class="container">
+        
+        <!-- Bar d'authentification Administrateur -->
+        <div class="admin-bar">
+            <div class="admin-status">
+                <div class="status-dot" id="adminDot"></div>
+                <span id="adminText">Mode Consultation Éco (Lecture seule)</span>
+            </div>
+            <div class="admin-auth-form" id="authForm">
+                <input type="password" id="passwordInput" placeholder="Mot de passe Admin...">
+                <button class="btn-primary" onclick="loginAdmin()">Connexion</button>
+            </div>
+            <div id="logoutForm" style="display: none;">
+                <button class="btn-danger" onclick="logoutAdmin()">Déconnexion Admin</button>
+            </div>
+        </div>
+
+        <!-- Dashboard analytique -->
+        <div class="dashboard-grid">
+            <div class="panel">
+                <h2>Évolution du Chiffre d'Affaires Réalisé (€)</h2>
+                <div style="position: relative; height:220px; width:100%">
+                    <canvas id="salesChart"></canvas>
+                </div>
+            </div>
+            <div class="panel">
+                <div class="stats-box">
+                    <h2>Total des Ventes</h2>
+                    <div class="amount" id="totalSalesAmount">0.00 €</div>
+                    <p style="color: var(--text-muted); font-size: 0.85rem;" id="salesCountText">0 article(s) vendu(s) au total</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table des articles en Stock -->
+        <div class="panel">
+            <h2>Inventaire Général des Articles</h2>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Désignation de l'Article</th>
+                            <th>Prix Unitaire</th>
+                            <th>Quantité Dispo.</th>
+                            <th>Dimensions / Spécifications</th>
+                            <th>Statut Logistique</th>
+                            <th>Actions d'Administration (Requiert Connexion)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryTableBody">
+                        <!-- Rempli dynamiquement via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="toast" id="toastNotification">Action enregistrée avec succès.</div>
+
+    <script>
+        // Mot de passe par défaut configuré (Modifiable par l'utilisateur)
+        const ADMIN_PASSWORD = "05102005"; 
+        let isAdmin = false;
+
+        // Base de données initiale basée sur l'inventaire fourni
+        let articles = [
+            { id: 1, name: "Colonne de douche (Modèle Carré Chromé — Épif. Réf 1000051632.jpg)", price: 110, qty: 24, size: "Standard (Hauteur Réglable)", inStock: true, sales: 0 },
+            { id: 2, name: "Gazon artificiel haut de gamme (5m x 2m — Réf 1000051688.jpg)", price: 300, qty: 40, size: "10 m² (5m x 2m)", inStock: true, sales: 0 },
+            { id: 3, name: "Meuble de salle de bain (Miroir & Rangements — Réf 1000051571.jpg)", price: 250, qty: 4, size: "500 x 360 mm", inStock: true, sales: 0 },
+            { id: 4, name: "Mitigeur de salle de bain (Modèle Ovale Inox — Réf 1000051697.jpg)", price: 55, qty: 10, size: "Standard Ovale", inStock: true, sales: 0 },
+            { id: 5, name: "Mitigeur de salle de bain (Modèle Rond Chromé — Réf 1000051695.jpg)", price: 55, qty: 36, size: "Standard Rond", inStock: true, sales: 0 },
+            { id: 6, name: "Lavabo de salle de bain (Gold Design — Réf 1000051547.jpg)", price: 120, qty: 2, size: "Forme Ovale / Ronde Gold", inStock: true, sales: 0 },
+            { id: 7, name: "Nid d'ange couffin (Nouveau Modèle Douceur — Réf 1000051573.jpg)", price: 70, qty: 8, size: "Format Pliable standard", inStock: true, sales: 0 }
+        ];
+
+        let salesChart;
+
+        // Initialisation de l'application
+        window.onload = function() {
+            renderInventory();
+            initChart();
+            updateGlobalStats();
+        };
+
+        // Gestion de l'authentification
+        function loginAdmin() {
+            const pass = document.getElementById('passwordInput').value;
+            if(pass === ADMIN_PASSWORD) {
+                isAdmin = true;
+                document.getElementById('adminDot').classList.add('active');
+                document.getElementById('adminText').innerText = "Mode Administrateur Activé (Contrôle Total)";
+                document.getElementById('authForm').style.display = 'none';
+                document.getElementById('logoutForm').style.display = 'block';
+                document.getElementById('passwordInput').value = '';
+                showToast("Authentification réussie. Droits d'écriture accordés.");
+                renderInventory();
+            } else {
+                alert("Mot de passe incorrect. Les modifications restent bloquées.");
+            }
+        }
+
+        function logoutAdmin() {
+            isAdmin = false;
+            document.getElementById('adminDot').classList.remove('active');
+            document.getElementById('adminText').innerText = "Mode Consultation Éco (Lecture seule)";
+            document.getElementById('authForm').style.display = 'flex';
+            document.getElementById('logoutForm').style.display = 'none';
+            showToast("Déconnexion réussie.");
+            renderInventory();
+        }
+
+        // Rendu de la table de gestion de stock
+        function renderInventory() {
+            const tbody = document.getElementById('inventoryTableBody');
+            tbody.innerHTML = '';
+
+            articles.forEach(art => {
+                const badgeClass = art.inStock && art.qty > 0 ? 'badge-success' : 'badge-danger';
+                const badgeText = art.inStock && art.qty > 0 ? 'En Stock' : 'Rupture / Masqué';
+                const adminClass = isAdmin ? '' : 'disabled-overlay';
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>
+                    <div class="product-name">${art.name.split('—')[0].trim()}</div>
+    
+                    </td>
+                    <td style="font-weight:600;">${art.price.toFixed(2)} €</td>
+                    <td style="font-weight:600; font-size: 1.1rem;">${art.qty}</td>
+                    <td>
+                        <div id="size-text-${art.id}">${art.size}</div>
+                    </td>
+                    <td><span class="badge ${badgeClass}">${badgeText}</span></td>
+                    <td>
+                        <div class="actions-cell ${adminClass}">
+                            <!-- Ajustement Quantité & Dimensions -->
+                            <div class="action-group">
+                                <button class="btn-primary" style="padding:0.3rem 0.6rem;" onclick="adjustQty(${art.id}, 1)">+1 Qty</button>
+                                <button class="btn-primary" style="padding:0.3rem 0.6rem;" onclick="adjustQty(${art.id}, -1)">-1 Qty</button>
+                            </div>
+                            
+                            <button class="btn-accent" onclick="editDimensions(${art.id})">Éditer Dim.</button>
+                            
+                            <!-- Ventes -->
+                            <div class="action-group">
+                                <button class="btn-success" onclick="triggerSale(${art.id}, 1)">Vendre</button>
+                                <button class="btn-danger" style="background:#8b2e2e;" onclick="triggerSale(${art.id}, -1)" title="Annuler une vente">Annuler Vente (${art.sales})</button>
+                            </div>
+
+                            <!-- Statut Manuel de Rupture -->
+                            <button class="${art.inStock ? 'btn-danger' : 'btn-success'}" style="padding: 0.5rem 0.8rem;" onclick="toggleStockStatus(${art.id})">
+                                ${art.inStock ? 'Forcer Rupture' : 'Marquer Dispo'}
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Actions métiers (Soumises à vérification de sécurité côté interface)
+        function adjustQty(id, amount) {
+            if(!isAdmin) return;
+            let art = articles.find(a => a.id === id);
+            if(art) {
+                art.qty = Math.max(0, art.qty + amount);
+                if(art.qty === 0) art.inStock = false;
+                else if(art.qty > 0 && amount > 0) art.inStock = true;
+                renderInventory();
+                showToast("Quantité mise à jour.");
+            }
+        }
+
+        function editDimensions(id) {
+            if(!isAdmin) return;
+            let art = articles.find(a => a.id === id);
+            if(art) {
+                let newDim = prompt("Entrez les nouvelles dimensions ou spécifications de l'article :", art.size);
+                if(newDim !== null) {
+                    art.size = newDim;
+                    renderInventory();
+                    showToast("Dimensions de l'article mises à jour.");
+                }
+            }
+        }
+
+        function toggleStockStatus(id) {
+            if(!isAdmin) return;
+            let art = articles.find(a => a.id === id);
+            if(art) {
+                art.inStock = !art.inStock;
+                renderInventory();
+                showToast("Statut logistique modifié.");
+            }
+        }
+
+        function triggerSale(id, multiplier) {
+            if(!isAdmin) return;
+            let art = articles.find(a => a.id === id);
+            if(art) {
+                if(multiplier > 0 && art.qty <= 0) {
+                    alert("Impossible d'enregistrer une vente : Stock épuisé.");
+                    return;
+                }
+                if(multiplier < 0 && art.sales <= 0) {
+                    alert("Aucune vente enregistrée pour cet article à annuler.");
+                    return;
+                }
+
+                art.qty -= multiplier;
+                art.sales += multiplier;
+                
+                if(art.qty === 0) art.inStock = false;
+
+                renderInventory();
+                updateGlobalStats();
+                updateChartData();
+                showToast(multiplier > 0 ? "Vente comptabilisée." : "Vente annulée et réintégrée au stock.");
+            }
+        }
+
+        // Mise à jour de la partie financière globale
+        function updateGlobalStats() {
+            let totalAmount = 0;
+            let totalItemsSold = 0;
+            articles.forEach(art => {
+                totalAmount += (art.sales * art.price);
+                totalItemsSold += art.sales;
+            });
+
+            document.getElementById('totalSalesAmount').innerText = totalAmount.toFixed(2) + " €";
+            document.getElementById('salesCountText').innerText = `${totalItemsSold} article(s) vendu(s) au total`;
+        }
+
+        // Notifications éphémères
+        function showToast(message) {
+            const toast = document.getElementById('toastNotification');
+            toast.innerText = message;
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+
+        // Initialisation du Graphique en barres (Chart.js)
+        function initChart() {
+            const ctx = document.getElementById('salesChart').getContext('2d');
+            salesChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: articles.map(a => a.name.split('(')[0].trim()), // Titre court sans la réf image
+                    datasets: [{
+                        label: 'Volume de ventes totales (€)',
+                        data: articles.map(a => a.sales * a.price),
+                        backgroundColor: 'rgba(197, 168, 128, 0.7)',
+                        borderColor: 'rgba(26, 26, 26, 0.9)',
+                        borderWidth: 1,
+                        barThickness: 25
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#eae2da' },
+                            ticks: { font: { family: 'Montserrat' } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { family: 'Montserrat', size: 9 } }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        function updateChartData() {
+            if(salesChart) {
+                salesChart.data.datasets[0].data = articles.map(a => a.sales * a.price);
+                salesChart.update();
+            }
+        }
+    </script>
+</body>
+</html>
