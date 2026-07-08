@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LUXAPRIBA — Gestion & Logistique</title>
+    <title>LUXAPRIBA — Gestion & Stock</title>
     <!-- Chart.js pour le graphique des ventes -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- Google Fonts -->
@@ -67,7 +67,6 @@
             padding: 0 1.5rem;
         }
 
-        /* Mode Admin Banner */
         .admin-bar {
             background-color: #f3ede4;
             border: 1px solid var(--border);
@@ -112,10 +111,6 @@
             outline: none;
         }
 
-        input[type="password"]:focus, input[type="text"]:focus {
-            border-color: var(--accent);
-        }
-
         button {
             padding: 0.6rem 1.2rem;
             border: none;
@@ -130,13 +125,10 @@
         }
 
         .btn-primary { background-color: var(--primary); color: white; }
-        .btn-primary:hover { background-color: #333; }
         .btn-accent { background-color: var(--accent); color: white; }
-        .btn-accent:hover { background-color: var(--accent-dark); }
         .btn-danger { background-color: var(--danger); color: white; }
         .btn-success { background-color: var(--success); color: white; }
 
-        /* Dashboard & Charts */
         .dashboard-grid {
             display: grid;
             grid-template-columns: 1fr;
@@ -181,95 +173,23 @@
             margin: 0.5rem 0;
         }
 
-        /* Inventory Table / Cards */
-        .table-responsive {
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            text-align: left;
-            margin-top: 1rem;
-        }
-
-        th {
-            background-color: #fbfbfb;
-            padding: 1rem;
-            font-weight: 600;
-            border-bottom: 2px solid var(--border);
-            text-transform: uppercase;
-            font-size: 0.8rem;
-            letter-spacing: 1px;
-        }
-
-        td {
-            padding: 1.2rem 1rem;
-            border-bottom: 1px solid var(--border);
-            vertical-align: middle;
-        }
-
-        tr:hover {
-            background-color: #fdfcfb;
-        }
-
-        .product-name {
-            font-weight: 600;
-            font-size: 1rem;
-        }
-
-        .badge {
-            display: inline-block;
-            padding: 0.25rem 0.6rem;
-            border-radius: 20px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            text-transform: uppercase;
-        }
-
+        .table-responsive { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; margin-top: 1rem; }
+        th { background-color: #fbfbfb; padding: 1rem; font-weight: 600; border-bottom: 2px solid var(--border); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px; }
+        td { padding: 1.2rem 1rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        
+        .product-name { font-weight: 600; font-size: 1rem; }
+        .badge { display: inline-block; padding: 0.25rem 0.6rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
         .badge-success { background-color: #e6f4ea; color: var(--success); }
         .badge-danger { background-color: #fce8e6; color: var(--danger); }
 
-        .dimensions-list {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            margin-top: 0.2rem;
-        }
+        .actions-cell { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .action-group { display: flex; align-items: center; gap: 0.25rem; border: 1px solid var(--border); padding: 0.25rem; border-radius: 4px; background: #fafafa; }
+        .disabled-overlay { opacity: 0.4; pointer-events: none; }
 
-        /* Actions group */
-        .actions-cell {
-            display: flex;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-        }
-
-        .action-group {
-            display: flex;
-            align-items: center;
-            gap: 0.25rem;
-            border: 1px solid var(--border);
-            padding: 0.25rem;
-            border-radius: 4px;
-            background: #fafafa;
-        }
-
-        .disabled-overlay {
-            opacity: 0.5;
-            pointer-events: none;
-        }
-
-        /* Modal / Toast Notifications */
         .toast {
-            position: fixed;
-            bottom: 2rem;
-            right: 2rem;
-            background-color: var(--primary);
-            color: white;
-            padding: 1rem 2rem;
-            border-radius: 4px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            display: none;
-            z-index: 1000;
+            position: fixed; bottom: 2rem; right: 2rem; background-color: var(--primary); color: white;
+            padding: 1rem 2rem; border-radius: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: none; z-index: 1000;
         }
     </style>
 </head>
@@ -281,8 +201,6 @@
     </header>
 
     <div class="container">
-        
-        <!-- Bar d'authentification Administrateur -->
         <div class="admin-bar">
             <div class="admin-status">
                 <div class="status-dot" id="adminDot"></div>
@@ -297,7 +215,6 @@
             </div>
         </div>
 
-        <!-- Dashboard analytique -->
         <div class="dashboard-grid">
             <div class="panel">
                 <h2>Évolution du Chiffre d'Affaires Réalisé (€)</h2>
@@ -314,7 +231,6 @@
             </div>
         </div>
 
-        <!-- Table des articles en Stock -->
         <div class="panel">
             <h2>Inventaire Général des Articles</h2>
             <div class="table-responsive">
@@ -326,113 +242,109 @@
                             <th>Quantité Dispo.</th>
                             <th>Dimensions / Spécifications</th>
                             <th>Statut Logistique</th>
-                            <th>Actions d'Administration (Requiert Connexion)</th>
+                            <th>Actions d'Administration</th>
                         </tr>
                     </thead>
                     <tbody id="inventoryTableBody">
-                        <!-- Rempli dynamiquement via JS -->
+                        <tr><td colspan="6" style="text-align:center;">Connexion et synchronisation en cours avec Firebase...</td></tr>
                     </tbody>
                 </table>
             </div>
         </div>
-
     </div>
 
-    <div class="toast" id="toastNotification">Action enregistrée avec succès.</div>
+    <div class="toast" id="toastNotification">Action enregistrée.</div>
 
-    <script>
-        // Mot de passe par défaut configuré (Modifiable par l'utilisateur)
-        const ADMIN_PASSWORD = "05102005"; 
-        let isAdmin = false;
+    <!-- SDK Firebase Modules -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, doc, setDoc, onSnapshot, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-        // Base de données initiale basée sur l'inventaire fourni
-        let articles = [
-            { id: 1, name: "Colonne de douche (Modèle Carré Chromé — Épif. Réf 1000051632.jpg)", price: 110, qty: 24, size: "Standard (Hauteur Réglable)", inStock: true, sales: 0 },
-            { id: 2, name: "Gazon artificiel haut de gamme (5m x 2m — Réf 1000051688.jpg)", price: 300, qty: 40, size: "10 m² (5m x 2m)", inStock: true, sales: 0 },
-            { id: 3, name: "Meuble de salle de bain (Miroir & Rangements — Réf 1000051571.jpg)", price: 250, qty: 4, size: "500 x 360 mm", inStock: true, sales: 0 },
-            { id: 4, name: "Mitigeur de salle de bain (Modèle Ovale Inox — Réf 1000051697.jpg)", price: 55, qty: 10, size: "Standard Ovale", inStock: true, sales: 0 },
-            { id: 5, name: "Mitigeur de salle de bain (Modèle Rond Chromé — Réf 1000051695.jpg)", price: 55, qty: 36, size: "Standard Rond", inStock: true, sales: 0 },
-            { id: 6, name: "Lavabo de salle de bain (Gold Design — Réf 1000051547.jpg)", price: 120, qty: 2, size: "Forme Ovale / Ronde Gold", inStock: true, sales: 0 },
-            { id: 7, name: "Nid d'ange couffin (Nouveau Modèle Douceur — Réf 1000051573.jpg)", price: 70, qty: 8, size: "Format Pliable standard", inStock: true, sales: 0 }
-        ];
-
-        let salesChart;
-
-        // Initialisation de l'application
-        window.onload = function() {
-            renderInventory();
-            initChart();
-            updateGlobalStats();
+        // CONFIGURATION FIREBASE INTEGRÉE AVEC VOS CLÉS COPIÉES
+        const firebaseConfig = {
+            apiKey: "AIzaSyCjdcGpx49OQxbbHBSC9PByEgOEqXXfHeg",
+            authDomain: "luxapriba.firebaseapp.com",
+            projectId: "luxapriba",
+            storageBucket: "luxapriba.firebasestorage.app",
+            messagingSenderId: "477796471419",
+            appId: "1:477796471419:web:4f4eca90c83f0237e608de",
+            measurementId: "G-QLDQP3MNNP"
         };
 
-        // Gestion de l'authentification
-        function loginAdmin() {
-            const pass = document.getElementById('passwordInput').value;
-            if(pass === ADMIN_PASSWORD) {
-                isAdmin = true;
-                document.getElementById('adminDot').classList.add('active');
-                document.getElementById('adminText').innerText = "Mode Administrateur Activé (Contrôle Total)";
-                document.getElementById('authForm').style.display = 'none';
-                document.getElementById('logoutForm').style.display = 'block';
-                document.getElementById('passwordInput').value = '';
-                showToast("Authentification réussie. Droits d'écriture accordés.");
-                renderInventory();
-            } else {
-                alert("Mot de passe incorrect. Les modifications restent bloquées.");
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const ADMIN_PASSWORD = "05102005"; // Votre code secret
+        window.isAdmin = false;
+        let articles = [];
+        let salesChart = null;
+
+        // Stock initial par défaut si Firebase est entièrement vide au premier lancement
+        const initialStock = [
+            { id: "1", name: "Colonne de douche (Modèle Carré Chromé)", price: 110, qty: 24, size: "Standard (Hauteur Réglable)", inStock: true, sales: 0 },
+            { id: "2", name: "Gazon artificiel haut de gamme", price: 300, qty: 40, size: "10 m² (5m x 2m)", inStock: true, sales: 0 },
+            { id: "3", name: "Meuble de salle de bain (Miroir & Rangements)", price: 250, qty: 4, size: "500 x 360 mm", inStock: true, sales: 0 },
+            { id: "4", name: "Mitigeur de salle de bain (Modèle Ovale Inox)", price: 55, qty: 10, size: "Standard Ovale", inStock: true, sales: 0 },
+            { id: "5", name: "Mitigeur de salle de bain (Modèle Rond Chromé)", price: 55, qty: 36, size: "Standard Rond", inStock: true, sales: 0 },
+            { id: "6", name: "Lavabo de salle de bain (Gold Design)", price: 120, qty: 2, size: "Forme Ovale / Ronde Gold", inStock: true, sales: 0 },
+            { id: "7", name: "Nid d'ange couffin (Nouveau Modèle Douceur)", price: 70, qty: 8, size: "Format Pliable standard", inStock: true, sales: 0 }
+        ];
+
+        // Vérification et initialisation de la base de données Firestore
+        async function checkAndInitDatabase() {
+            const querySnapshot = await getDocs(collection(db, "inventory"));
+            if (querySnapshot.empty) {
+                for (const art of initialStock) {
+                    await setDoc(doc(db, "inventory", art.id), art);
+                }
             }
         }
 
-        function logoutAdmin() {
-            isAdmin = false;
-            document.getElementById('adminDot').classList.remove('active');
-            document.getElementById('adminText').innerText = "Mode Consultation Éco (Lecture seule)";
-            document.getElementById('authForm').style.display = 'flex';
-            document.getElementById('logoutForm').style.display = 'none';
-            showToast("Déconnexion réussie.");
-            renderInventory();
+        // Écoute en temps réel des changements Firebase
+        function listenToInventory() {
+            onSnapshot(collection(db, "inventory"), (snapshot) => {
+                articles = [];
+                snapshot.forEach((doc) => {
+                    articles.push(doc.data());
+                });
+                articles.sort((a, b) => a.id.localeCompare(b.id));
+                
+                renderInventory();
+                updateGlobalStats();
+                updateOrCreateChart();
+            });
         }
 
-        // Rendu de la table de gestion de stock
+        // Rendu HTML de l'inventaire
         function renderInventory() {
             const tbody = document.getElementById('inventoryTableBody');
             tbody.innerHTML = '';
 
             articles.forEach(art => {
                 const badgeClass = art.inStock && art.qty > 0 ? 'badge-success' : 'badge-danger';
-                const badgeText = art.inStock && art.qty > 0 ? 'En Stock' : 'Rupture / Masqué';
-                const adminClass = isAdmin ? '' : 'disabled-overlay';
+                const badgeText = art.inStock && art.qty > 0 ? 'En Stock' : 'Rupture';
+                const adminClass = window.isAdmin ? '' : 'disabled-overlay';
 
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td>
-                    <div class="product-name">${art.name.split('—')[0].trim()}</div>
-    
-                    </td>
+                    <td><div class="product-name">${art.name}</div></td>
                     <td style="font-weight:600;">${art.price.toFixed(2)} €</td>
                     <td style="font-weight:600; font-size: 1.1rem;">${art.qty}</td>
-                    <td>
-                        <div id="size-text-${art.id}">${art.size}</div>
-                    </td>
+                    <td><div>${art.size}</div></td>
                     <td><span class="badge ${badgeClass}">${badgeText}</span></td>
                     <td>
                         <div class="actions-cell ${adminClass}">
-                            <!-- Ajustement Quantité & Dimensions -->
                             <div class="action-group">
-                                <button class="btn-primary" style="padding:0.3rem 0.6rem;" onclick="adjustQty(${art.id}, 1)">+1 Qty</button>
-                                <button class="btn-primary" style="padding:0.3rem 0.6rem;" onclick="adjustQty(${art.id}, -1)">-1 Qty</button>
+                                <button class="btn-primary" style="padding:0.3rem 0.6rem;" onclick="window.adjustQty('${art.id}', 1)">+1</button>
+                                <button class="btn-primary" style="padding:0.3rem 0.6rem;" onclick="window.adjustQty('${art.id}', -1)">-1</button>
                             </div>
-                            
-                            <button class="btn-accent" onclick="editDimensions(${art.id})">Éditer Dim.</button>
-                            
-                            <!-- Ventes -->
+                            <button class="btn-accent" onclick="window.editDimensions('${art.id}')">Dimensions</button>
                             <div class="action-group">
-                                <button class="btn-success" onclick="triggerSale(${art.id}, 1)">Vendre</button>
-                                <button class="btn-danger" style="background:#8b2e2e;" onclick="triggerSale(${art.id}, -1)" title="Annuler une vente">Annuler Vente (${art.sales})</button>
+                                <button class="btn-success" onclick="window.triggerSale('${art.id}', 1)">Vendre</button>
+                                <button class="btn-danger" style="background:#8b2e2e;" onclick="window.triggerSale('${art.id}', -1)">Annuler (${art.sales})</button>
                             </div>
-
-                            <!-- Statut Manuel de Rupture -->
-                            <button class="${art.inStock ? 'btn-danger' : 'btn-success'}" style="padding: 0.5rem 0.8rem;" onclick="toggleStockStatus(${art.id})">
-                                ${art.inStock ? 'Forcer Rupture' : 'Marquer Dispo'}
+                            <button class="${art.inStock ? 'btn-danger' : 'btn-success'}" style="padding: 0.5rem 0.8rem;" onclick="window.toggleStockStatus('${art.id}')">
+                                ${art.inStock ? 'Forcer Rupture' : 'Rétablir'}
                             </button>
                         </div>
                     </td>
@@ -441,68 +353,83 @@
             });
         }
 
-        // Actions métiers (Soumises à vérification de sécurité côté interface)
-        function adjustQty(id, amount) {
-            if(!isAdmin) return;
+        // Fonctions d'administration
+        window.loginAdmin = function() {
+            const pass = document.getElementById('passwordInput').value;
+            if(pass === ADMIN_PASSWORD) {
+                window.isAdmin = true;
+                document.getElementById('adminDot').classList.add('active');
+                document.getElementById('adminText').innerText = "Mode Administrateur Activé (Contrôle Total)";
+                document.getElementById('authForm').style.display = 'none';
+                document.getElementById('logoutForm').style.display = 'block';
+                document.getElementById('passwordInput').value = '';
+                showToast("Authentification réussie.");
+                renderInventory();
+            } else {
+                alert("Mot de passe incorrect.");
+            }
+        }
+
+        window.logoutAdmin = function() {
+            window.isAdmin = false;
+            document.getElementById('adminDot').classList.remove('active');
+            document.getElementById('adminText').innerText = "Mode Consultation Éco (Lecture seule)";
+            document.getElementById('authForm').style.display = 'flex';
+            document.getElementById('logoutForm').style.display = 'none';
+            showToast("Déconnexion.");
+            renderInventory();
+        }
+
+        window.adjustQty = async function(id, amount) {
+            if(!window.isAdmin) return;
             let art = articles.find(a => a.id === id);
             if(art) {
                 art.qty = Math.max(0, art.qty + amount);
-                if(art.qty === 0) art.inStock = false;
-                else if(art.qty > 0 && amount > 0) art.inStock = true;
-                renderInventory();
+                art.inStock = art.qty > 0;
+                await setDoc(doc(db, "inventory", id), art);
                 showToast("Quantité mise à jour.");
             }
         }
 
-        function editDimensions(id) {
-            if(!isAdmin) return;
+        window.editDimensions = async function(id) {
+            if(!window.isAdmin) return;
             let art = articles.find(a => a.id === id);
             if(art) {
-                let newDim = prompt("Entrez les nouvelles dimensions ou spécifications de l'article :", art.size);
+                let newDim = prompt("Entrez les nouvelles spécifications :", art.size);
                 if(newDim !== null) {
                     art.size = newDim;
-                    renderInventory();
-                    showToast("Dimensions de l'article mises à jour.");
+                    await setDoc(doc(db, "inventory", id), art);
+                    showToast("Dimensions sauvegardées.");
                 }
             }
         }
 
-        function toggleStockStatus(id) {
-            if(!isAdmin) return;
+        window.toggleStockStatus = async function(id) {
+            if(!window.isAdmin) return;
             let art = articles.find(a => a.id === id);
             if(art) {
                 art.inStock = !art.inStock;
-                renderInventory();
+                await setDoc(doc(db, "inventory", id), art);
                 showToast("Statut logistique modifié.");
             }
         }
 
-        function triggerSale(id, multiplier) {
-            if(!isAdmin) return;
+        window.triggerSale = async function(id, multiplier) {
+            if(!window.isAdmin) return;
             let art = articles.find(a => a.id === id);
             if(art) {
-                if(multiplier > 0 && art.qty <= 0) {
-                    alert("Impossible d'enregistrer une vente : Stock épuisé.");
-                    return;
-                }
-                if(multiplier < 0 && art.sales <= 0) {
-                    alert("Aucune vente enregistrée pour cet article à annuler.");
-                    return;
-                }
+                if(multiplier > 0 && art.qty <= 0) return alert("Stock épuisé.");
+                if(multiplier < 0 && art.sales <= 0) return alert("Aucune vente à annuler.");
 
                 art.qty -= multiplier;
                 art.sales += multiplier;
-                
-                if(art.qty === 0) art.inStock = false;
+                art.inStock = art.qty > 0;
 
-                renderInventory();
-                updateGlobalStats();
-                updateChartData();
-                showToast(multiplier > 0 ? "Vente comptabilisée." : "Vente annulée et réintégrée au stock.");
+                await setDoc(doc(db, "inventory", id), art);
+                showToast("Vente enregistrée en ligne.");
             }
         }
 
-        // Mise à jour de la partie financière globale
         function updateGlobalStats() {
             let totalAmount = 0;
             let totalItemsSold = 0;
@@ -510,64 +437,54 @@
                 totalAmount += (art.sales * art.price);
                 totalItemsSold += art.sales;
             });
-
             document.getElementById('totalSalesAmount').innerText = totalAmount.toFixed(2) + " €";
             document.getElementById('salesCountText').innerText = `${totalItemsSold} article(s) vendu(s) au total`;
         }
 
-        // Notifications éphémères
+        function updateOrCreateChart() {
+            const ctx = document.getElementById('salesChart').getContext('2d');
+            const labels = articles.map(a => a.name);
+            const dataValues = articles.map(a => a.sales * a.price);
+
+            if (salesChart === null) {
+                salesChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: dataValues,
+                            backgroundColor: 'rgba(197, 168, 128, 0.7)',
+                            borderColor: 'rgba(26, 26, 26, 0.9)',
+                            borderWidth: 1,
+                            barThickness: 20
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { y: { beginAtZero: true }, x: { ticks: { display: false } } },
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            } else {
+                salesChart.data.labels = labels;
+                salesChart.data.datasets[0].data = dataValues;
+                salesChart.update();
+            }
+        }
+
         function showToast(message) {
             const toast = document.getElementById('toastNotification');
             toast.innerText = message;
             toast.style.display = 'block';
-            setTimeout(() => {
-                toast.style.display = 'none';
-            }, 3000);
+            setTimeout(() => { toast.style.display = 'none'; }, 2500);
         }
 
-        // Initialisation du Graphique en barres (Chart.js)
-        function initChart() {
-            const ctx = document.getElementById('salesChart').getContext('2d');
-            salesChart = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: articles.map(a => a.name.split('(')[0].trim()), // Titre court sans la réf image
-                    datasets: [{
-                        label: 'Volume de ventes totales (€)',
-                        data: articles.map(a => a.sales * a.price),
-                        backgroundColor: 'rgba(197, 168, 128, 0.7)',
-                        borderColor: 'rgba(26, 26, 26, 0.9)',
-                        borderWidth: 1,
-                        barThickness: 25
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            grid: { color: '#eae2da' },
-                            ticks: { font: { family: 'Montserrat' } }
-                        },
-                        x: {
-                            grid: { display: false },
-                            ticks: { font: { family: 'Montserrat', size: 9 } }
-                        }
-                    },
-                    plugins: {
-                        legend: { display: false }
-                    }
-                }
-            });
+        async function start() {
+            await checkAndInitDatabase();
+            listenToInventory();
         }
-
-        function updateChartData() {
-            if(salesChart) {
-                salesChart.data.datasets[0].data = articles.map(a => a.sales * a.price);
-                salesChart.update();
-            }
-        }
+        start();
     </script>
 </body>
 </html>
